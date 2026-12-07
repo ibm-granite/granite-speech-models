@@ -2,353 +2,242 @@
   <img src="figures/granite_speech_repo_headbar.png" />
 </p>
 
-
 <p align="center">
-  :books: <a href="https://arxiv.org/abs/2505.08699">Tech Report</a>&nbsp | :hugs: <a href="https://huggingface.co/collections/ibm-granite/granite-speech-67e45da088d5092ff6b901c7">HuggingFace Collection</a>&nbsp | 
-  :trophy: <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">OpenASR leaderboard</a>&nbsp | 
-  :wrench: <a href="https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/fine_tuning_granite_speech.ipynb">Finetuning Example</a>&nbsp
-<br>
+  :hugs: <a href="https://huggingface.co/collections/ibm-granite/granite-speech-67e45da088d5092ff6b901c7">Hugging Face Collection</a>&nbsp; | &nbsp;
+  :newspaper: <a href="https://huggingface.co/blog/ibm-granite/granite-speech-5">Granite Speech 5.0 Blog</a>&nbsp; | &nbsp;
+  :trophy: <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">Open ASR Leaderboard</a>&nbsp; | &nbsp;
+  :books: <a href="#papers">Papers</a>&nbsp; | &nbsp;
+  :wrench: <a href="#notebooks">Notebooks</a>&nbsp; | &nbsp;
+  :handshake: <a href="ADOPTERS.md">Adopters</a>
+</p>
 
-# Granite Speech Models 
+# Granite Speech Models
 
-**Model Summary:**
-Granite Speech models are compact and efficient speech-language models, specifically designed for automatic speech recognition (ASR) and automatic speech translation (AST). Granite Speech models use a [two-pass design](https://github.com/ibm-granite/granite-speech-models/blob/main/notebooks/two_pass_spoken_qa.ipynb), unlike integrated models that combine speech and language into a single pass. Initial calls to Granite Speech will transcribe audio files into text. To process the transcribed text using the underlying Granite language model, users must make a second call as each step must be explicitly initiated.
+Granite Speech is IBM's family of open, compact speech models for **automatic speech recognition (ASR)** and
+**automatic speech translation (AST)**. They range from a 470M-parameter CTC model fast enough for phones and laptops
+to 2B-parameter speech-language models that add translation, keyword biasing, speaker attribution and word
+timestamps. All of them are trained on public and synthetic data and, except for one research model, released under Apache 2.0.
 
-These models were trained on a collection of public corpora comprising diverse datasets for ASR and AST as well as synthetic datasets tailored to support the speech translation task. granite-speech-3.3-2b/8b models were trained by modality aligning granite-3.3-2b/8b-instruct to speech on publicly available open source corpora containing audio inputs and text targets.
+> **Latest: Granite Speech 5.0** (October 2026)
+> - **[granite-speech-5.0-2b](https://huggingface.co/ibm-granite/granite-speech-5.0-2b):** our most accurate model. It is more robust to noise and
+>   far-field audio, supports language-ID prompting, handles keyword lists of up to 2,000 entries, and translates long-form speech better.
+> - **[granite-speech-5.0-470m-turboctc](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc):** now covers 7 languages and outputs
+>   punctuation and capitalization natively, with very high throughput for edge and batch transcription.
 
-* Compared to revision 3.3.1, revision 3.3.2 supports multilingual speech inputs in English, French, German, Spanish and Portuguese and provides additional accuracy improvements for English ASR.
-* Compared to the initial release, revision 3.3.2 is also trained on additional data and uses a deeper acoustic encoder for improved transcription accuracy.
+## Model lineup
 
-**Evaluations:**
+### Current models
 
-We evaluated Granite Speech models alongside other speech-language models in the less than 8b parameter range as well as dedicated ASR and AST systems on standard benchmarks. The evaluation spanned multiple public benchmarks, with particular emphasis on English ASR tasks while also including multilingual ASR and AST for X-En and En-X translations. 
-<br>
-<br>
-![image/png](https://cdn-uploads.huggingface.co/production/uploads/666ec38102791b3b49f453e8/R43NGvyl2HzWKnElo5cBv.png)
-<br>
-<br>
-![image/png](https://cdn-uploads.huggingface.co/production/uploads/666ec38102791b3b49f453e8/GXBqn5V1QPcsguSnlNqbi.png)
-<br>
-<br>
-![image/png](https://cdn-uploads.huggingface.co/production/uploads/666ec38102791b3b49f453e8/Ham13Oq2hBuIb8gyFUR4u.png)
-<br>
-<br>
-![image/png](https://cdn-uploads.huggingface.co/production/uploads/666ec38102791b3b49f453e8/VNNCu1Ztb1jA8mTt6bFoC.png)
-<br>
-<br>
-![image/png](https://cdn-uploads.huggingface.co/production/uploads/666ec38102791b3b49f453e8/anLzlE_AlIw_c6R_S-dCI.png)
-<br>
-<br>
-**Release Date**: June 19, 2025 
+| Model | Size | Type | Languages | Highlights | License |
+|---|---|---|---|---|---|
+| [granite-speech-5.0-2b](https://huggingface.co/ibm-granite/granite-speech-5.0-2b) | 2B | Speech LLM | en, fr, de, es, pt, ja (+ it, zh as translation targets) | Best accuracy; ASR and bidirectional AST; punctuation and capitalization; keyword biasing; language-ID prompting | Apache 2.0 |
+| [granite-speech-5.0-470m-turboctc](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 470M | CTC (non-autoregressive) | en, fr, de, es, pt, it, ja | Fastest; edge and on-device use; punctuated and capitalized output | Apache 2.0 |
+| [granite-speech-4.1-2b-plus](https://huggingface.co/ibm-granite/granite-speech-4.1-2b-plus) | 2B | Speech LLM | en, fr, de, es, pt | **Speaker-attributed ASR** and **word-level timestamps** (updated Oct 2026) | Apache 2.0 |
+| [granite-speech-4.1-2b-nar](https://huggingface.co/ibm-granite/granite-speech-4.1-2b-nar) | 2B | Non-autoregressive LLM editing ([NLE](https://arxiv.org/abs/2603.08397)) | en, fr, de, es, pt | High-throughput, low-latency ASR | Apache 2.0 |
 
-**License:** [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+### Earlier releases
 
-**Supported Languages:**
-English, French, German, Spanish, Portuguese
+| Model | Released | Notes |
+|---|---|---|
+| [granite-speech-5.0-470m-turboctc-nc](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc-nc) | Aug 2026 | English-only TurboCTC trained on more data. **Research and non-commercial use only** (CC-BY-NC-SA-4.0). |
+| [granite-speech-4.1-2b](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | Apr 2026 | Predecessor of 5.0-2b: ASR, AST, punctuation and keyword biasing in 6 languages |
+| [granite-4.0-1b-speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | Mar 2026 | First release in 6 languages (including Japanese) with keyword biasing. It is named after its 1B base LLM; the model itself has about 2B parameters. |
+| [granite-speech-3.3-8b](https://huggingface.co/ibm-granite/granite-speech-3.3-8b) / [3.3-2b](https://huggingface.co/ibm-granite/granite-speech-3.3-2b) | 2025 | Ranked #1 on the Open ASR Leaderboard in June 2025. Built on Granite 3.3 instruct with LoRA adapters. |
+| [granite-speech-3.2-8b](https://huggingface.co/ibm-granite/granite-speech-3.2-8b) | Apr 2025 | First release, English only |
 
-**Intended Use:** 
-The model is intended to be used in enterprise applications that involve processing of speech inputs. In particular, the model is well-suited for English, French, German, Spanish and Portuguese speech-to-text and speech translations to and from English for the same languages plus English-to-Japanese and English-to-Mandarin. The model can also be used for tasks that involve text-only input since it calls the underlying Granite model when the user specifies a prompt that does not contain audio.
+Official **GGUF** builds are available for
+[5.0-2b](https://huggingface.co/ibm-granite/granite-speech-5.0-2b-GGUF),
+[4.1-2b](https://huggingface.co/ibm-granite/granite-speech-4.1-2b-GGUF),
+[4.1-2b-plus](https://huggingface.co/ibm-granite/granite-speech-4.1-2b-plus-GGUF) and
+[4.0-1b](https://huggingface.co/ibm-granite/granite-4.0-1b-speech-GGUF), and an **ONNX** build for
+[5.0-2b](https://huggingface.co/ibm-granite/granite-speech-5.0-2b-ONNX) (Transformers.js / WebGPU).
 
-## Generation:
+### Which model should I use?
 
-Granite Speech models are supported natively in `transformers` from the `main` branch. Below is a simple example of how to use the `granite-speech-3.3-8b` revision 3.3.2 model.
+| If you need… | Use |
+|---|---|
+| The best transcription or translation quality | `granite-speech-5.0-2b` |
+| Maximum speed, on-device use, or large batch jobs | `granite-speech-5.0-470m-turboctc` |
+| Who spoke when, or word timings (meetings, captions) | `granite-speech-4.1-2b-plus` |
+| Low-latency ASR on GPU servers | `granite-speech-4.1-2b-nar` |
+| Better recognition of names, acronyms or jargon | `granite-speech-5.0-2b` with a keyword list |
 
-### Usage with `transformers`
+## Quick start
 
-First, make sure to install a recent version of transformers:
-```shell
-pip install transformers>=4.52.4 torchaudio peft soundfile
-```
+### Transformers
 
-Then run the code:
+**granite-speech-5.0-2b** (`pip install transformers torchaudio soundfile`):
+
 ```python
-import torch
-import torchaudio
-from transformers import AutoProcessor, AutoModelForSpeechSeq2Seq
+import torch, torchaudio
 from huggingface_hub import hf_hub_download
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
+model_name = "ibm-granite/granite-speech-5.0-2b"
 device = "cuda" if torch.cuda.is_available() else "cpu"
-
-model_name = "ibm-granite/granite-speech-3.3-8b"
 processor = AutoProcessor.from_pretrained(model_name)
 tokenizer = processor.tokenizer
-model = AutoModelForSpeechSeq2Seq.from_pretrained(
-    model_name, device_map=device, torch_dtype=torch.bfloat16
-)
-# load audio
-audio_path = hf_hub_download(repo_id=model_name, filename="10226_10111_000000.wav")
-wav, sr = torchaudio.load(audio_path, normalize=True)
-assert wav.shape[0] == 1 and sr == 16000  # mono, 16khz
+model = AutoModelForSpeechSeq2Seq.from_pretrained(model_name, device_map=device, torch_dtype=torch.bfloat16)
 
-# create text prompt
-system_prompt = "Knowledge Cutoff Date: April 2024.\nToday's Date: April 9, 2025.\nYou are Granite, developed by IBM. You are a helpful AI assistant"
-user_prompt = "<|audio|>can you transcribe the speech into a written format?"
-chat = [
-    dict(role="system", content=system_prompt),
-    dict(role="user", content=user_prompt),
-]
+wav, sr = torchaudio.load(hf_hub_download(model_name, "multilingual_sample.wav"), normalize=True)  # mono, 16 kHz
+
+chat = [{"role": "user", "content": "<|audio|>transcribe the speech with proper punctuation and capitalization."}]
 prompt = tokenizer.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
-
-# run the processor+model
-model_inputs = processor(prompt, wav, device=device, return_tensors="pt").to(device)
-model_outputs = model.generate(**model_inputs, max_new_tokens=200, do_sample=False)
-
-# Transformers includes the input IDs in the response.
-num_input_tokens = model_inputs["input_ids"].shape[-1]
-new_tokens = torch.unsqueeze(model_outputs[0, num_input_tokens:], dim=0)
-output_text = tokenizer.batch_decode(
-    new_tokens, add_special_tokens=False, skip_special_tokens=True
-)
-print(f"STT output = {output_text[0].upper()}")
+inputs = processor(prompt, wav, device=device, return_tensors="pt").to(device)
+out = model.generate(**inputs, max_new_tokens=200, do_sample=False, num_beams=1)
+print(tokenizer.decode(out[0, inputs["input_ids"].shape[-1]:], skip_special_tokens=True))
 ```
 
-### Usage with `vLLM`
+For best results, transcribe segments of up to about 2 minutes, and split longer recordings with a voice activity detector (VAD).
 
-First, make sure to install the latest version of vLLM:
-```shell
-pip install vllm --upgrade
-```
-* Code for offline mode:
+**granite-speech-5.0-470m-turboctc** (`pip install "transformers>=5.16.0"`):
+
 ```python
-from transformers import AutoTokenizer
-from vllm import LLM, SamplingParams
-from vllm.assets.audio import AudioAsset
-from vllm.lora.request import LoRARequest
+from transformers import AutoModelForCTC, AutoProcessor
 
-model_id = "ibm-granite/granite-speech-3.3-8b"
-tokenizer = AutoTokenizer.from_pretrained(model_id)
+model_id = "ibm-granite/granite-speech-5.0-470m-turboctc"
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForCTC.from_pretrained(model_id, device_map="auto")
 
-def get_prompt(question: str, has_audio: bool):
-    """Build the input prompt to send to vLLM."""
-    if has_audio:
-        question = f"<|audio|>{question}"
-    chat = [
-        {
-            "role": "user",
-            "content": question
-        }
-    ]
-    return tokenizer.apply_chat_template(chat, tokenize=False)
+inputs = processor(speech_samples, sampling_rate=16000, device=model.device)  # list of 16 kHz float arrays
+inputs.to(model.device, dtype=model.dtype)
+print(processor.batch_decode(model.generate(**inputs), skip_special_tokens=True))
+```
 
-# NOTE - you may see warnings about multimodal lora layers being ignored;
-# this is okay as the lora in this model is only applied to the LLM.
-model = LLM(
-    model=model_id,
-    enable_lora=True,
-    max_lora_rank=64,
-    max_model_len=2048, # This may be needed for lower resource devices.
-    limit_mm_per_prompt={"audio": 1},
-)
+### Serving and local runtimes
 
-### 1. Example with Audio [make sure to use the lora]
-question = "can you transcribe the speech into a written format?"
-prompt_with_audio = get_prompt(
-    question=question,
-    has_audio=True,
-)
-audio = AudioAsset("mary_had_lamb").audio_and_sample_rate
+```shell
+# vLLM: OpenAI-compatible server (chat completions with audio)
+vllm serve ibm-granite/granite-speech-5.0-2b --max-model-len 2048
 
-inputs = {
-    "prompt": prompt_with_audio,
-    "multi_modal_data": {
-        "audio": audio,
-    }
+# llama.cpp: offline use, or a server with /v1/audio/transcriptions
+llama-cli -st -hf ibm-granite/granite-speech-5.0-2b-GGUF:Q8_0 --audio audio.wav \
+  -p "transcribe the speech with proper punctuation and capitalization."
+llama-server -hf ibm-granite/granite-speech-5.0-2b-GGUF:Q8_0 --port 9797
+
+# Ollama
+ollama run ibm/granite5-speech:2b audio.wav "transcribe the speech with proper punctuation and capitalization."
+
+# mlx-audio (Apple Silicon)
+pip install -U mlx-audio jinja2
+python -m mlx_audio.stt.generate --model ibm-granite/granite-speech-5.0-2b --audio audio.wav --output-path transcript
+```
+
+For GGUF files we recommend `Q8_0`. Lower-bit quantizations lose accuracy on audio longer than about a minute.
+
+See each model card for full examples, including online vLLM usage, audio.cpp, transcribe.cpp and LiteRT-LM.
+
+### Prompts for granite-speech-5.0-2b
+
+| Task | Prompt |
+|---|---|
+| ASR (raw) | `can you transcribe the speech into a written format?` |
+| ASR (punctuated) | `transcribe the speech with proper punctuation and capitalization.` |
+| ASR with keyword biasing | `transcribe the speech to text. Keywords: <kw1>, <kw2>, ...` |
+| ASR with language ID | `The speech is in <language>. Transcribe it exactly; do not translate. can you transcribe the speech into a written format?` |
+| Translation | `translate the speech to <language>.` (en, fr, de, es, ja, it, zh) |
+| Translation (punctuated) | `translate the speech to <language> with proper punctuation and capitalization.` |
+
+Most prompts can also be written in the target language, for example `Transcrivez la parole avec une ponctuation et des majuscules appropriées.`
+See the [model card](https://huggingface.co/ibm-granite/granite-speech-5.0-2b#usage) for details.
+The speaker-attribution and timestamp prompts for 4.1-2b-plus are described in its [model card](https://huggingface.co/ibm-granite/granite-speech-4.1-2b-plus).
+
+## Ecosystem support
+
+| Runtime / framework | Models | Notes |
+|---|---|---|
+| [Hugging Face Transformers](https://huggingface.co/docs/transformers/model_doc/granite_speech) | all | `GraniteSpeech` since 4.52; `GraniteSpeechPlus` since 5.8; TurboCTC (`GraniteSpeech5ForCTC`) since 5.16. 4.1-2b-nar uses `trust_remote_code`. |
+| [vLLM](https://docs.vllm.ai/en/latest/models/supported_models) | 3.x, 4.x, 5.0-2b | OpenAI-compatible serving; 4.1-plus needs v0.23 or later |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | 4.0, 4.1, 5.0-2b | GGUF and mmproj files; `llama-server` provides `/v1/audio/transcriptions` |
+| [Ollama](https://ollama.com/ibm/granite5-speech) | 5.0-2b | `ibm/granite5-speech` |
+| [mlx-audio](https://github.com/Blaizzy/mlx-audio) / [mlx-audio-swift](https://github.com/Blaizzy/mlx-audio-swift) | 4.0, 4.1, 5.0 | Apple Silicon |
+| [Transformers.js](https://huggingface.co/ibm-granite/granite-speech-5.0-2b-ONNX) | 4.0, 4.1, 5.0-2b | In-browser inference with WebGPU |
+| [LiteRT-LM](https://huggingface.co/litert-community/granite-speech-5.0-2b) | 5.0-2b, 5.0-470m | On-device (Android, macOS) |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp), [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), [CrispASR](https://github.com/CrispStrobe/CrispASR) | various | C++/ggml engines with no Python dependency (Metal, CUDA, Vulkan, ROCm, CPU) |
+| [Docling](https://docling-project.github.io/docling/usage/processing_audio_media) | 4.1-plus, 5.0 | Audio and video document conversion |
+| [granite-speech](https://github.com/ibm-granite/granite-speech) (pip) | 4.1 | Whisper-style `transcribe()` API and CLI |
+| Hosted | various | [watsonx.ai](https://www.ibm.com/products/watsonx-ai/foundation-models), [Microsoft Foundry](https://ai.azure.com/catalog/models/ibm-granite-granite-speech-4.1-2b), [Amazon SageMaker JumpStart](https://aws.amazon.com/about-aws/whats-new/2026/01/granite-speech-4.1-2b-edge-kanana-2-30b-a3b-instruct-openfold3-jumpstart), [Replicate](https://replicate.com/ibm-granite) |
+
+## Evaluations
+
+**granite-speech-5.0-2b** on the English [Open ASR Leaderboard](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) benchmarks (official results as of October 21, 2026):
+
+<p align="center"><img src="https://huggingface.co/ibm-granite/granite-speech-5.0-2b/resolve/main/assets/granite-5.0-2b-vs-open-english.png" width="85%"/></p>
+
+Noisy and reverberant speech on the [FFASR leaderboard](https://huggingface.co/spaces/treble-technologies/ffasr):
+
+<p align="center"><img src="https://huggingface.co/ibm-granite/granite-speech-5.0-2b/resolve/main/assets/granite-speech-5.0-2b-ffasr-wer.png" width="85%"/></p>
+
+Multilingual ASR (CommonVoice) and speech translation (CoVoST X→En, FLEURS En→X):
+
+<p align="center">
+  <img src="https://huggingface.co/ibm-granite/granite-speech-5.0-2b/resolve/main/assets/granite-speech-5.0-2b-wer-cv.png" width="85%"/><br>
+  <img src="https://huggingface.co/ibm-granite/granite-speech-5.0-2b/resolve/main/assets/granite-speech-5.0-2b-bleu-x-en.png" width="85%"/><br>
+  <img src="https://huggingface.co/ibm-granite/granite-speech-5.0-2b/resolve/main/assets/granite-speech-5.0-2b-bleu-en-x.png" width="85%"/>
+</p>
+
+**granite-speech-5.0-470m-turboctc** accuracy vs. throughput (RTFx):
+
+<p align="center"><img src="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc/resolve/main/assets/granite-speech-5.0-470m-turboctc-pareto-rtfx.png" width="85%"/></p>
+
+Each model card has the full results, including keyword-biasing F1, punctuation and capitalization metrics, speaker-attribution and timestamp accuracy, and Japanese CER.
+
+## Notebooks
+
+| Notebook | Model | Colab |
+|---|---|---|
+| [Fine-tuning a Granite Speech LLM on custom data](notebooks/fine_tuning_granite_speech.ipynb) | 5.0-2b | [Open](https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/fine_tuning_granite_speech.ipynb) |
+| [Fine-tuning TurboCTC on a new language (Dutch)](notebooks/finetune_granite_speech_5_turboctc.ipynb) | 5.0-470m-turboctc | [Open](https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/finetune_granite_speech_5_turboctc.ipynb) |
+| [Self-speculative decoding with CTC drafts (BPE)](notebooks/speculative_decoding_bpe.ipynb) | 4.1-2b | [Open](https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/speculative_decoding_bpe.ipynb) |
+| [Self-speculative decoding](notebooks/speculative_decoding_notebook.ipynb) | 4.0-1b | [Open](https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/speculative_decoding_notebook.ipynb) |
+| [Two-pass spoken question answering](notebooks/two_pass_spoken_qa.ipynb) | 3.3 | [Open](https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/two_pass_spoken_qa.ipynb) |
+
+## Papers
+
+- [Granite-speech: open-source speech-aware LLMs with strong English ASR capabilities](https://arxiv.org/abs/2505.08699)
+- [Self-Speculative Decoding for LLM-based ASR with CTC Encoder Drafts](https://arxiv.org/abs/2603.11243)
+- [NLE: Non-autoregressive LLM-based ASR by Transcript Editing](https://arxiv.org/abs/2603.08397)
+- [Contextual Biasing for ASR in Speech LLM with Common Word Cues and Bias Word Position Prediction](https://arxiv.org/abs/2604.12398)
+- [In-Sync: Adaptation of Speech Aware Large Language Models for ASR with Word Level Timestamp Predictions](https://arxiv.org/abs/2604.22817)
+- [Speaker Attributed Automatic Speech Recognition Using Speech Aware LLMs](https://arxiv.org/abs/2604.11269)
+
+## Adopters
+
+See [ADOPTERS.md](ADOPTERS.md) for companies using Granite Speech. If your company uses it, open a PR to add yourself.
+
+## Responsible use
+
+The speech LLMs are trained mainly for ASR and translation, which limits how audio input can steer them. If they get an
+unfamiliar or malformed prompt, they fall back to plain transcription. They may still produce inaccurate, biased or unwanted
+output. For additional safety, we recommend pairing them with [Granite Guardian](https://huggingface.co/collections/ibm-granite/granite-guardian),
+which detects and flags risks in prompts and responses. All models were trained on IBM's Blue Vela supercomputing cluster
+(NVIDIA H100 GPUs); each model card details its training data.
+
+## License
+
+Model weights are released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), except
+`granite-speech-5.0-470m-turboctc-nc`, which uses [CC-BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+## Resources
+
+- ⭐️ Latest Granite updates: https://www.ibm.com/granite
+- 🚀 Tutorials, best practices and prompt engineering: https://www.ibm.com/granite/docs/
+- 💡 Granite learning resources: https://ibm.biz/granite-learning-resources
+
+## Citation
+
+```bibtex
+@misc{granite-speech-5.0-2b,
+  title={Granite 5.0 Speech},
+  author={IBM Granite Speech Team},
+  year={2026},
+  url={https://huggingface.co/ibm-granite/granite-speech-5.0-2b}
 }
 
-outputs = model.generate(
-    inputs,
-    sampling_params=SamplingParams(
-        temperature=0.2,
-        max_tokens=64,
-    ),
-    lora_request=[LoRARequest("speech", 1, model_id)]
-)
-print(f"Audio Example - Question: {question}")
-print(f"Generated text: {outputs[0].outputs[0].text}")
-
-
-### 2. Example without Audio [do NOT use the lora]
-question = "What is the capital of Brazil?"
-prompt = get_prompt(
-    question=question,
-    has_audio=False,
-)
-
-outputs = model.generate(
-    {"prompt": prompt},
-    sampling_params=SamplingParams(
-        temperature=0.2,
-        max_tokens=12,
-    ),
-)
-print(f"Text Only Example - Question: {question}")
-print(f"Generated text: {outputs[0].outputs[0].text}")
+@article{saon2025granite,
+  title={Granite-speech: open-source speech-aware LLMs with strong English ASR capabilities},
+  author={Saon, George and others},
+  journal={arXiv preprint arXiv:2505.08699},
+  year={2025}
+}
 ```
-
-* Code for online mode:
-```python
-"""
-Launch the vLLM server with the following command:
-
-vllm serve ibm-granite/granite-speech-3.3-8b \
-    --api-key token-abc123 \
-    --max-model-len 2048 \
-    --enable-lora  \
-    --lora-modules speech=ibm-granite/granite-speech-3.3-8b \
-    --max-lora-rank 64
-"""
-
-import base64
-
-import requests
-from openai import OpenAI
-
-from vllm.assets.audio import AudioAsset
-
-# Modify OpenAI's API key and API base to use vLLM's API server.
-openai_api_key = "token-abc123"
-openai_api_base = "http://localhost:8000/v1"
-
-client = OpenAI(
-    # defaults to os.environ.get("OPENAI_API_KEY")
-    api_key=openai_api_key,
-    base_url=openai_api_base,
-)
-
-base_model_name = "ibm-granite/granite-speech-3.3-8b"
-lora_model_name = "speech"
-# Any format supported by librosa is supported
-audio_url = AudioAsset("mary_had_lamb").url
-
-# Use base64 encoded audio in the payload
-def encode_audio_base64_from_url(audio_url: str) -> str:
-    """Encode an audio retrieved from a remote url to base64 format."""
-    with requests.get(audio_url) as response:
-        response.raise_for_status()
-        result = base64.b64encode(response.content).decode('utf-8')
-    return result
-
-audio_base64 = encode_audio_base64_from_url(audio_url=audio_url)
-
-### 1. Example with Audio
-# NOTE: we pass the name of the lora model (`speech`) here because we have audio.
-question = "can you transcribe the speech into a written format?"
-chat_completion_with_audio = client.chat.completions.create(
-    messages=[{
-        "role": "user",
-        "content": [
-            {
-                "type": "text",
-                "text": question
-            },
-            {
-                "type": "audio_url",
-                "audio_url": {
-                    # Any format supported by librosa is supported
-                    "url": f"data:audio/ogg;base64,{audio_base64}"
-                },
-            },
-        ],
-    }],
-    temperature=0.2,
-    max_tokens=64,
-    model=lora_model_name,
-)
-
-
-print(f"Audio Example - Question: {question}")
-print(f"Generated text: {chat_completion_with_audio.choices[0].message.content}")
-
-
-### 2. Example without Audio
-# NOTE: we pass the name of the base model here because we do not have audio.
-question = "What is the capital of Brazil?"
-chat_completion_with_audio = client.chat.completions.create(
-    messages=[{
-        "role": "user",
-        "content": [
-            {
-                "type": "text",
-                "text": question
-            },
-        ],
-    }],
-    temperature=0.2,
-    max_tokens=12,
-    model=base_model_name,
-)
-
-print(f"Text Only Example - Question: {question}")
-print(f"Generated text: {chat_completion_with_audio.choices[0].message.content}")
-```
-
-**Model Architecture:** 
-
-The architecture of granite-speech-3.3-8b revision 3.3.2 consists of the following components:
-
-(1) Speech encoder: 16 conformer blocks trained with Connectionist Temporal Classification (CTC) on character-level targets on the subset containing
-only ASR corpora (see configuration below). In addition, our CTC encoder uses block-attention with 4-seconds audio blocks and self-conditioned CTC
-from the middle layer.
-
-| Configuration parameter  | Value                | 
-|-----------------|----------------------|
-| Input dimension | 160 (80 logmels x 2) | 
-| Nb. of layers   | 16                   | 
-| Hidden dimension | 1024                | 
-| Nb. of attention heads | 8             | 
-| Attention head size    | 128           | 
-| Convolution kernel size | 15           | 
-| Output dimension        | 256           | 
-
-(2) Speech projector and temporal downsampler (speech-text modality adapter): we use a 2-layer window query transformer (q-former) operating on
-blocks of 15 1024-dimensional acoustic embeddings coming out of the last conformer block of the speech encoder that get downsampled by a factor of 5
-using 3 trainable queries per block and per layer. The total temporal downsampling factor is 10 (2x from the encoder and 5x from the projector)
-resulting in a 10Hz acoustic embeddings rate for the LLM. The encoder, projector and LoRA adapters were fine-tuned/trained jointly on all the
-corpora mentioned under **Training Data**.
-
-(3) Large language model: granite-3.3-8b-instruct with 128k context length (https://huggingface.co/ibm-granite/granite-3.3-8b-instruct).
-
-(4) LoRA adapters: rank=64 applied to the query, value projection matrices
-
-**Training Data:** 
-
-Overall, our training data is largely comprised of two key sources: (1) publicly available datasets (2) Synthetic data created from publicly
-available datasets specifically targeting the speech translation task. A detailed description of the training datasets can be found in the table
-below:
-
-| Name | Task | Nb. hours | Source |
-|-----------|--------------|----------------|--------------|
-| CommonVoice-17 En,De,Es,Fr,Pt  | ASR | 5600 |   https://huggingface.co/datasets/mozilla-foundation/common_voice_17_0 |
-| MLS En,De,Es,Fr,Pt             | ASR | 48000 |   https://huggingface.co/datasets/facebook/multilingual_librispeech |
-| Librispeech English            | ASR | 1000 |  https://huggingface.co/datasets/openslr/librispeech_asr | 
-| VoxPopuli En,De,Fr,Es       | ASR | 1100 |  https://huggingface.co/datasets/facebook/voxpopuli | 
-| AMI English                    | ASR | 100 | https://huggingface.co/datasets/edinburghcstr/ami | 
-| YODAS English           | ASR | 10000 |  https://huggingface.co/datasets/espnet/yodas |
-| Earnings-22 English            | ASR | 120 | https://huggingface.co/datasets/distil-whisper/earnings22 | 
-| Switchboard English     | ASR | 260 | https://catalog.ldc.upenn.edu/LDC97S62 |
-| CallHome English        | ASR | 18  | https://catalog.ldc.upenn.edu/LDC97T14 | 
-| Fisher English                 | ASR | 2000 | https://catalog.ldc.upenn.edu/LDC2004S13 | 
-| Voicemail part I English       | ASR | 40 | https://catalog.ldc.upenn.edu/LDC98S77 | 
-| Voicemail part II English      | ASR | 40 | https://catalog.ldc.upenn.edu/LDC2002S35 |
-| CommonVoice-17 De,Es,Fr,Pt->En          | AST | 3000  | Translations with Granite-3 and Phi-4 | 
-| CommonVoice-17 En->De,Es,Fr,It,Ja,Pt,Zh | AST | 18000 | Translations with Phi-4 and MADLAD |
-
-**Infrastructure:**
-We train Granite Speech using IBM's super computing cluster, Blue Vela, which is outfitted with NVIDIA H100 GPUs. This cluster provides a scalable
-and efficient infrastructure for training our models over thousands of GPUs. The training of this particular model was completed in 13 days on 32
-H100 GPUs.
-
-**Ethical Considerations and Limitations:**
-
-The use of Large Speech and Language Models can trigger certain risks and ethical considerations. Although our alignment processes include safety considerations, the model may in some cases produce inaccurate, biased, offensive or unwanted responses to user prompts. Additionally, whether smaller models may exhibit increased susceptibility to hallucination in generation scenarios due to their reduced sizes, which could limit their ability to generate coherent and contextually accurate responses, remains uncertain. This aspect is currently an active area of research, and we anticipate more rigorous exploration, comprehension, and mitigations in this domain.
-
-IBM recommends using this model for automatic speech recognition and translation tasks. The model's modular design improves safety by limiting how audio inputs can influence the system. If an unfamiliar or malformed prompt is received, the model simply echoes it with its transcription. This minimizes the risk of adversarial inputs, unlike integrated models that directly interpret audio and may be more exposed to such attacks. Note that more general speech tasks may pose higher inherent risks of triggering unwanted outputs. 
-
-To enhance safety, we recommend using granite-speech-3.3-8b alongside Granite Guardian. Granite Guardian is a fine-tuned instruct model designed to detect and flag risks in prompts and responses across key dimensions outlined in the IBM AI Risk Atlas.
-
-**Resources**
-- 📄 Read the full technical report: https://arxiv.org/abs/2505.08699 (covers initial release only)
-- 🔧 Finetune the model on custom data: https://colab.research.google.com/github/ibm-granite/granite-speech-models/blob/main/notebooks/fine_tuning_granite_speech.ipynb
-- ⭐️ Learn about the latest updates with Granite: https://www.ibm.com/granite
-- 🚀 Get started with tutorials, best practices, and prompt engineering advice: https://www.ibm.com/granite/docs/
-- 💡 Learn about the latest Granite learning resources: https://ibm.biz/granite-learning-resources
