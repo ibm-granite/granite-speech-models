@@ -49,6 +49,9 @@ has given a statement yet. All links were last checked **2026-12-07**.
 | Sayzly | GGUF files the Sayzly app downloads. | 4.0-1b, 4.1-2b, -nar, -plus, 5.0-470m-turboctc | [sayzly/granite-speech-4.1-2b-gguf](https://huggingface.co/sayzly/granite-speech-4.1-2b-gguf) (2026-11-19) |
 | ReLingo | In-browser, on-device transcription (onnxruntime-web, WebGPU). | 5.0-470m-turboctc | [relingo/relingo-granite-ctc](https://huggingface.co/relingo/relingo-granite-ctc) (2026-11-19) |
 | Diarize | ONNX build plus a precompiled Qualcomm QNN build for the Snapdragon X Elite NPU. | 5.0-470m-turboctc | [diarizeapp/…-onnx-qnn](https://huggingface.co/diarizeapp/granite-speech-5.0-470m-turboctc-onnx-qnn) (2026-10-02) |
+| App Automaton | Publishes 1 Granite Speech model repo(s) on Hugging Face | 4.0-1b | [appautomaton/granite-4.0-1b-speech-int8-mlx](https://huggingface.co/appautomaton/granite-4.0-1b-speech-int8-mlx) (2026-08-03); [github.com](https://github.com/appautomaton/mlx-speech); found 2026-12-09 by the discovery job |
+| Ghostwriter | Publishes 6 Granite Speech model repo(s) on Hugging Face | 5.0-470m-turboctc, 5.0-470m-turboctc-nc, 4.1-2b, 4.1-2b-nar, 4.1-2b-plus, 4.0-1b | [ghostwriter-app/granite-speech-5.0-470m-turboctc-nc-gguf](https://huggingface.co/ghostwriter-app/granite-speech-5.0-470m-turboctc-nc-gguf) (2026-12-08); 6 repos in total; found 2026-12-09 by the discovery job |
+| earheart-hq | Talk to your coding agents — press a hotkey, speak your prompt, and it lands in Claude Code, Codex, or Cursor. Fully local voice dictation ( | Granite Speech (version not stated) | [earheart-hq/earheart](https://github.com/earheart-hq/earheart) (★35); found 2026-12-09 by the discovery job |
 
 ## Platforms and infrastructure that offer or serve Granite Speech
 
@@ -70,6 +73,14 @@ has given a statement yet. All links were last checked **2026-12-07**.
 | Izwi | ASR model in the Izwi local voice-AI engine, with concurrency benchmarks. | 4.1-2b-plus | [cuda-family-api.toml](https://github.com/izwi-ai/izwi/blob/HEAD/benchmarks/manifests/cuda-family-api.toml) |
 | Mashbox Labs | TPU weights in the Mashbox runtime format. | 4.1-2b | [mashbox-labs/granite-speech-4.1-2b-TPU](https://huggingface.co/mashbox-labs/granite-speech-4.1-2b-TPU) (2026-10-30; mashbox 0.1.10) |
 | Loom AI | GGUF export for the loom.cpp runtime. | 4.0-1b | [loom-ai-org/granite-speech-4.0-1b-loom](https://huggingface.co/loom-ai-org/granite-speech-4.0-1b-loom) (2026-08-11) |
+| Pollard Weights | Memory-fit quantization · role-aware GGUF builds · running frontier LLMs on small hardware · MoE expert placement | 5.0-2b | [PollardWeights/granite-speech-5.0-2b-Pollard](https://huggingface.co/PollardWeights/granite-speech-5.0-2b-Pollard) (2026-10-29); [github.com](https://github.com/WestWaters/pollard-weights); found 2026-12-09 by the discovery job |
+| Forkjoin.ai | Publishes 1 Granite Speech model repo(s) on Hugging Face | 4.0-1b | [forkjoin-ai/granite-4.0-1b-speech-onnx](https://huggingface.co/forkjoin-ai/granite-4.0-1b-speech-onnx) (2026-03-09); [forkjoin.ai](https://forkjoin.ai); found 2026-12-09 by the discovery job |
+| Lipik | Publishes 2 Granite Speech model repo(s) on Hugging Face | 5.0-470m-turboctc, 4.1-2b | [lipik/granite-speech-4.1-2b-gguf](https://huggingface.co/lipik/granite-speech-4.1-2b-gguf) (2026-10-28); [lipik.refflux.dev](https://lipik.refflux.dev); 2 repos in total; found 2026-12-09 by the discovery job |
+| Moonbox | Publishes 4 Granite Speech model repo(s) on Hugging Face | 5.0-470m-turboctc, 5.0-2b | [moonbox-dev/granite-speech-5.0-470m-turboctc-TensorRT](https://huggingface.co/moonbox-dev/granite-speech-5.0-470m-turboctc-TensorRT) (2026-12-03); 4 repos in total; found 2026-12-09 by the discovery job |
+| ZeroModels | Open-Source ML | 5.0-470m-turboctc, 4.1-2b, 4.1-2b-plus, 4.0-1b, 3.3-8b, 3.3-2b | [zeromodels/granite-speech-5.0-470m-turboctc](https://huggingface.co/zeromodels/granite-speech-5.0-470m-turboctc) (2026-08-27); [github.com](https://github.com/IMvision12/ZeroModels); 6 repos in total; found 2026-12-09 by the discovery job |
+| DHT-AI-Studio | Open-source multimodal AI framework & agent harness — an enterprise AI runtime for building agentic applications over video, audio, images,  | Granite Speech (version not stated) | [DHT-AI-Studio/RAPTOR](https://github.com/DHT-AI-Studio/RAPTOR) (★24); found 2026-12-09 by the discovery job |
+| VocaHQ | Optional self-hosted speech-to-text headless gateway for Voca clients | Granite Speech (version not stated) | [VocaHQ/vocagateway](https://github.com/VocaHQ/vocagateway) (★15); found 2026-12-09 by the discovery job |
+| KarpelesLab | Pure-Rust local inference for language, vision, image, speech and embedding models from Hugging Face (safetensors, GGUF, MLX). SIMD CPU kern | Granite Speech (version not stated) | [KarpelesLab/oxinfer](https://github.com/KarpelesLab/oxinfer) (★7); found 2026-12-09 by the discovery job |
 
 ## Evaluation and research use
 
@@ -86,3 +97,6 @@ has given a statement yet. All links were last checked **2026-12-07**.
 | Treble Technologies | Ranked on the FFASR leaderboard. | 5.0-470m-turboctc | [treble-technologies/ffasr](https://huggingface.co/spaces/treble-technologies/ffasr) |
 | TheStage AI | Compared against in the TheWhisper optimization benchmark. | 3.3-8b | [TheStageAI/TheWhisper](https://github.com/TheStageAI/TheWhisper) |
 | Sybil Solutions | WER results (AMI, Earnings22, GigaSpeech and others) in its local-AI registry. | various | [data/registry/benchmark/](https://github.com/sybil-solutions/local-ai-registry/tree/HEAD/data/registry/benchmark) |
+| olewave | Open benchmark for phone & word timestamp accuracy on human-labeled TIMIT and Buckeye across clean and degraded speech (reverb, noise, music | 4.1-2b-plus | [olewave/fa-bench](https://github.com/olewave/fa-bench) (★32); found 2026-12-09 by the discovery job |
+| withdavid-ai | David AI's ASR I18N Benchmark | Granite Speech (version not stated) | [withdavid-ai/dai-asr-i18n](https://github.com/withdavid-ai/dai-asr-i18n) (★25); found 2026-12-09 by the discovery job |
+| SALT-Research | SHALLOW, the first hallucination benchmark for ASR models | 3.3-8b | [SALT-Research/SHALLOW](https://github.com/SALT-Research/SHALLOW) (★6); found 2026-12-09 by the discovery job |
