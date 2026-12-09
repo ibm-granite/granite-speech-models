@@ -24,7 +24,7 @@ Open a PR that adds one row to the right table. Each row needs **one** signal:
 
 The Granite team seeded the rows below from public artifacts found on Hugging Face, GitHub and
 vendor sites; the companies did not submit them. Every row links to its evidence. No company
-has given a statement yet. All links were last checked **2026-12-07**.
+has given a statement yet. All links were last checked **2026-12-09**.
 
 ---
 
