@@ -58,6 +58,7 @@ jobs:
           delete-branch: true
           add-paths: ADOPTERS.md
           commit-message: "Propose newly discovered Granite Speech adopters"
+          signoff: true   # the repo requires DCO sign-off on every commit
           title: "Weekly Granite Speech adopter candidates"
           body-path: ${{ runner.temp }}/pr-body.md
           labels: adopters
