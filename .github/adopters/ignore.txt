@@ -1,0 +1,44 @@
+# Owners (Hugging Face or GitHub account names, case-insensitive) that discover.py should never add.
+# Owners already linked in ADOPTERS.md are skipped automatically and don't need to be listed here.
+
+# IBM itself
+ibm-granite
+ibm-research
+ibm
+IBM-Labs
+generative-computing
+ibm-granite-community
+docling-project
+
+# Community conversion hubs, test fixtures and frameworks (not company adopters)
+mlx-community
+onnx-community
+hf-internal-testing
+onnx-internal-testing
+huggingface-mic
+huggingface-mic-temp
+hf-tiny-v2
+hf-audio
+huggingface
+ggml-org
+vllm-project
+pytorch
+audio-cpp
+handy-computer
+
+# Reviewed on 2026-12-07 and left out (no product link, or not a company)
+myflow-ai
+tryambientai
+memoravox
+xix3r
+OpenASR
+chameleon-ai
+OpenVoiceOS
+Neurobrix
+vokra
+SubtitleEdit
+Team-Pasketti
+
+# Other IBM-run GitHub orgs
+foundation-model-stack
+torch-spyre

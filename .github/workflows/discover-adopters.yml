@@ -1,0 +1,63 @@
+name: Discover new Granite Speech adopters
+
+# Every Monday, search Hugging Face and GitHub for organizations that newly use Granite Speech
+# and open (or refresh) a single pull request that adds them to ADOPTERS.md for review.
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"   # Mondays 13:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: discover-adopters
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search Hugging Face and GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional repository secret: a token that can use GitHub code search, which finds far
+          # more uses (model catalogs, plugins, configs) than the default repository search.
+          SEARCH_TOKEN: ${{ secrets.SEARCH_TOKEN }}
+          SUMMARY_FILE: ${{ runner.temp }}/new-adopters.md
+        run: python3 .github/adopters/discover.py
+
+      - name: Write pull request description
+        run: |
+          {
+            echo "The weekly discovery job found organizations that publish Granite Speech artifacts and are not in ADOPTERS.md yet."
+            echo "They are added under **Recently discovered (pending review)** and have not been verified."
+            echo
+            cat "${{ runner.temp }}/new-adopters.md" 2>/dev/null || true
+            echo
+            echo "**Before merging**"
+            echo "- Move each confirmed row into the matching table above (Products / Platforms / Evaluation), and tidy its wording."
+            echo "- For a false positive, delete its row and add the owner to \`.github/adopters/ignore.txt\` in this PR, so it is not proposed again."
+            echo
+            echo "This PR is refreshed by each weekly run while it stays open."
+          } > "${{ runner.temp }}/pr-body.md"
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/discover-adopters
+          delete-branch: true
+          add-paths: ADOPTERS.md
+          commit-message: "Propose newly discovered Granite Speech adopters"
+          title: "Weekly Granite Speech adopter candidates"
+          body-path: ${{ runner.temp }}/pr-body.md
+          labels: adopters
