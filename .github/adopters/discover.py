@@ -8,7 +8,8 @@ Sources:
     is missing, repository search, for repos owned by a GitHub *organization*.
 
 Owners already linked anywhere in ADOPTERS.md, or listed in .github/adopters/ignore.txt, are skipped.
-New owners are written to the "Auto-discovered" section between the marker comments.
+Each new owner is sorted into one of the ADOPTERS.md tables (products, platforms, evaluation) by keywords in
+its name, description and model card / README, together with the Granite Speech models it mentions.
 
 Standard library only. Usage: python .github/adopters/discover.py [--dry-run]
 """
@@ -26,7 +27,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))  # repo root (this file is .github/adopters/discover.py)
 ADOPTERS = os.path.join(ROOT, "ADOPTERS.md")
 IGNORE = os.path.join(HERE, "ignore.txt")
-START, END = "<!-- auto-discovered:start -->", "<!-- auto-discovered:end -->"
 MAX_NEW_PER_RUN = int(os.environ.get("MAX_NEW_PER_RUN", "25"))
 GH_MIN_STARS = int(os.environ.get("GH_MIN_STARS", "5"))
 GH_QUERIES = ["granite-speech", "granite_speech", "GraniteSpeechForConditionalGeneration",
@@ -71,6 +71,63 @@ def get_json(url, headers=None):
         return code, json.loads(body) if body else None
     except json.JSONDecodeError:
         return code, None
+
+
+# ---------------------------------------------------------------- model names and categories
+
+MODEL_RE = re.compile(
+    r"granite[-_ ]?(?:speech[-_ ]?)?(\d)[._](\d)[-_ ]?(\d+(?:\.\d+)?[mb])?(?:[-_ ]?speech)?"
+    r"((?:[-_](?:plus|nar|turboctc|nc))*)|granite5[-_]speech", re.I)
+
+
+def models_in(text):
+    """Short Granite Speech model names mentioned in text, e.g. {'5.0-2b', '4.1-2b-plus'}."""
+    found = set()
+    for m in MODEL_RE.finditer(text or ""):
+        if m.group(0).lower().startswith("granite5"):
+            found.add("5.0-2b")
+            continue
+        major, minor, size, suffix = m.group(1), m.group(2), (m.group(3) or "").lower(), (m.group(4) or "").lower()
+        if f"{major}.{minor}" not in {"3.2", "3.3", "4.0", "4.1", "5.0"}:
+            continue
+        if not re.search(r"speech|turboctc", m.group(0), re.I):
+            continue  # a Granite language model, not a speech model
+        found.add(f"{major}.{minor}-{size}{suffix.replace('_', '-')}" if size else f"{major}.{minor}")
+    # drop a bare version ("4.1") when a specific model of that version was also found
+    return {f for f in found if "-" in f or not any(g.startswith(f + "-") for g in found)}
+
+
+def fmt_models(found, fallback):
+    def key(x):
+        return [-int(n) if n.isdigit() else 0 for n in re.findall(r"\d+", x)] + [len(x)]
+    return ", ".join(sorted(found, key=key)) if found else fallback
+
+
+# Order matters: on a tie, the earlier category wins.
+CATEGORIES = {
+    "Products that ship Granite Speech":
+        r"\bapps?\b|application|dictation|desktop|mobile|\bios\b|android|macos|windows|assistant|notes|meeting|"
+        r"subtitle|caption|plugin|extension|hotkey|keyboard|translator|voice typing|transcription tool",
+    "Evaluation and research use":
+        r"benchmark|leaderboard|evaluat|\beval\b|hallucinat|\bwer\b|research|\bstudy\b",
+    "Platforms and infrastructure that offer or serve Granite Speech":
+        r"inference|runtime|engine|server|gateway|framework|\bsdk\b|library|quantiz|gguf|onnx|tensorrt|\bmlx\b|coreml|"
+        r"litert|conver(?:sion|ted)|weights|deploy|serving|\bapi\b|kernel|compiler|\btpu\b|\bnpu\b|cluster|hosting",
+}
+
+
+def classify(headline, body, default):
+    """Pick a table by keyword hits: words in the name/description count 4x, other text 1x (at most 4)."""
+    best, best_score, best_words = default, 0, []
+    for table, pattern in CATEGORIES.items():
+        rx = re.compile(pattern, re.I)
+        head_hits = {m.group(0).lower() for m in rx.finditer(headline)}
+        body_hits = {m.group(0).lower() for m in rx.finditer(body)} - head_hits
+        score = 4 * len(head_hits) + min(len(body_hits), 4)
+        if score > best_score:
+            best, best_score, best_words = table, score, sorted(head_hits) + sorted(body_hits)
+    reason = ("matched " + ", ".join(f"`{w}`" for w in best_words[:5])) if best_words else "no keywords matched; default"
+    return best, reason
 
 
 # ---------------------------------------------------------------- known owners
@@ -136,6 +193,13 @@ def hf_candidates(known):
         product = next((u for u in re.findall(r"https?://[^\s)\]>\"'`]+", readme or "")
                        if not BORING_URL.search(u)), "")
         created = (top.get("createdAt") or "")[:10]
+        details = (org.get("details") or "").strip()
+        found = models_in(" ".join(m["id"] for m in models) + " " + base + " " + (readme or "")[:4000])
+        # Uploaded model cards are mostly copies of IBM's card, so only the top (the uploader's own notes) is used.
+        card_top = re.sub(r"^---.*?---", "", readme or "", count=1, flags=re.S)[:1500]
+        table, reason = classify(f"{owner} {org.get('fullname', '')} {details}",
+                                 card_top + " " + " ".join(m["id"] for m in models),
+                                 "Platforms and infrastructure that offer or serve Granite Speech")
         signal = f"[{top['id']}](https://huggingface.co/{top['id']})" + (f" ({created})" if created else "")
         if product:
             signal += f"; [{urllib.parse.urlparse(product).netloc}]({product})"
@@ -144,8 +208,11 @@ def hf_candidates(known):
         out.append({
             "owner": owner,
             "company": org.get("fullname") or owner,
-            "use": (org.get("details") or "").strip().replace("|", "/")[:140] or "Hugging Face uploads",
-            "model": base,
+            "use": details.replace("|", "/").replace("\n", " ")[:140]
+                   or f"Publishes {len(models)} Granite Speech model repo(s) on Hugging Face",
+            "model": fmt_models(found, base),
+            "table": table,
+            "reason": reason,
             "signal": signal,
             "source": "Hugging Face",
         })
@@ -199,13 +266,22 @@ def gh_candidates(known):
         owner = repo["owner"]["login"]
         if owner in best and best[owner]["stars"] >= repo["stargazers_count"]:
             continue
+        _, readme = get(f"https://raw.githubusercontent.com/{full}/HEAD/README.md")
+        ev_text = ""
+        if "/blob/" in evidence:
+            raw = evidence.replace("https://github.com/", "https://raw.githubusercontent.com/").replace("/blob/", "/", 1)
+            _, ev_text = get(raw)
+        found = models_in((readme or "")[:20000] + " " + (ev_text or "")[:200000] + " " + full)
+        table, reason = classify(f"{full} {desc}", (readme or "")[:6000], "Products that ship Granite Speech")
         desc = desc.strip().replace("|", "/")[:140]
         path = urllib.parse.unquote(evidence.split("/blob/", 1)[-1].split("/", 1)[-1]) if "/blob/" in evidence else full
         best[owner] = {
             "owner": owner,
             "company": owner,
             "use": desc or f"Mentions `{term}` in {full}",
-            "model": term,
+            "model": fmt_models(found, "Granite Speech (version not stated)"),
+            "table": table,
+            "reason": reason,
             "signal": (f"[{full}: {path}]({evidence})" if path != full else f"[{full}]({evidence})")
                       + f" (★{repo['stargazers_count']})",
             "source": "GitHub",
@@ -217,27 +293,26 @@ def gh_candidates(known):
 # ---------------------------------------------------------------- write
 
 def write_rows(text, rows, today):
-    if START not in text:
-        text = text.rstrip() + "\n\n" + SECTION_TEMPLATE + "\n"
-    head, rest = text.split(START, 1)
-    body, tail = rest.split(END, 1)
-    lines = body.strip("\n").splitlines()
+    """Append each row to the end of the table under its category heading."""
+    lines = text.split("\n")
     for c in rows:
-        lines.append(f"| {c['company']} | {c['use']} | {c['model']} | {c['signal']} | {c['source']} | {today} |")
-    return head + START + "\n" + "\n".join(lines) + "\n" + END + tail
+        row = f"| {c['company']} | {c['use']} | {c['model']} | {c['signal']}; found {today} by the discovery job |"
+        heading = next((i for i, l in enumerate(lines) if l.strip() == f"## {c['table']}"), None)
+        if heading is None:  # heading renamed or missing: add the section at the end
+            lines += ["", f"## {c['table']}", "", "| Company | Use | Granite Speech model(s) | Signal |",
+                      "|---|---|---|---|", row]
+            continue
+        i = heading + 1
+        while i < len(lines) and not lines[i].startswith("|"):
+            i += 1
+        while i < len(lines) and lines[i].startswith("|"):
+            i += 1
+        lines.insert(i, row)
+    return "\n".join(lines)
 
 
-SECTION_TEMPLATE = f"""## Recently discovered (pending review)
-
-A discovery job ([.github/adopters/discover.py](.github/adopters/discover.py), run by hand from the Actions tab) proposes organizations that newly
-publish Granite Speech artifacts on Hugging Face or GitHub, in a pull request. Rows here were found
-automatically and are **not yet verified**. When reviewing: move a confirmed row into the tables above, and
-for a false positive delete the row and add its owner to [.github/adopters/ignore.txt](.github/adopters/ignore.txt).
-
-{START}
-| Organization | Description | Granite Speech model / match | Signal | Source | Found |
-|---|---|---|---|---|---|
-{END}"""
+def short(table):
+    return {"Products": "Products", "Platforms": "Platforms", "Evaluation": "Evaluation"}[table.split()[0]]
 
 
 def main():
@@ -255,7 +330,7 @@ def main():
     rows = rows[:MAX_NEW_PER_RUN]
     print(f"{len(rows)} new organization(s)")
     for c in rows:
-        print(f"  - {c['company']} [{c['source']}] {c['signal']}")
+        print(f"  - {c['company']} -> {short(c['table'])} ({c['reason']}) [{c['model']}] {c['signal']}")
     if dry or not rows:
         return
     today = dt.date.today().isoformat()
@@ -263,7 +338,9 @@ def main():
     summary = os.environ.get("SUMMARY_FILE")
     if summary:
         with open(summary, "w", encoding="utf-8") as f:
-            f.write("\n".join(f"- **{c['company']}** ({c['source']}): {c['signal']}" for c in rows) + "\n")
+            f.write("| Company | Added to | Why | Model(s) | Source |\n|---|---|---|---|---|\n")
+            f.write("\n".join(f"| {c['company']} | {short(c['table'])} | {c['reason']} | {c['model']} | {c['source']} |"
+                              for c in rows) + "\n")
 
 
 if __name__ == "__main__":

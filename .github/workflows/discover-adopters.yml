@@ -53,12 +53,13 @@ jobs:
 
           {
             echo "The discovery job found organizations that publish Granite Speech artifacts and are not in ADOPTERS.md yet."
-            echo "They are added under **Recently discovered (pending review)** and have not been verified."
+            echo "Each one was added to the table chosen below, by keywords in its name, description and model card or README."
+            echo "None of them has been verified."
             echo
             cat "$NEW"
             echo
             echo "**Before merging**"
-            echo "- Move each confirmed row into the matching table above (Products / Platforms / Evaluation), and tidy its wording."
+            echo "- Check each new row (they end with *found <date> by the discovery job*). Move any that landed in the wrong table and tidy the wording."
             echo "- For a false positive, delete its row and add the owner to \`.github/adopters/ignore.txt\` in this PR, so it is not proposed again."
           } > "$RUNNER_TEMP/pr-body.md"
 
