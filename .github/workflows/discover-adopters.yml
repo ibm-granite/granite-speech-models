@@ -1,16 +1,15 @@
 name: Discover new Granite Speech adopters
 
-# Every Monday, search Hugging Face and GitHub for organizations that newly use Granite Speech
-# and open (or refresh) a single pull request that adds them to ADOPTERS.md for review.
+# Run by hand (Actions tab -> "Run workflow", or `gh workflow run discover-adopters.yml`).
+# Searches Hugging Face and GitHub for organizations that newly use Granite Speech, pushes the
+# proposed ADOPTERS.md rows to the branch bot/discover-adopters, and puts a one-click
+# "open pull request" link in the run summary. GitHub Actions can't open PRs in this repo itself.
 
 on:
-  schedule:
-    - cron: "17 13 * * 1"   # Mondays 13:17 UTC
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: discover-adopters
@@ -36,29 +35,48 @@ jobs:
           SUMMARY_FILE: ${{ runner.temp }}/new-adopters.md
         run: python3 .github/adopters/discover.py
 
-      - name: Write pull request description
+      - name: Push the proposal branch and link the pull request
+        env:
+          REPO: ${{ github.repository }}
+          NEW: ${{ runner.temp }}/new-adopters.md
         run: |
+          if git diff --quiet -- ADOPTERS.md; then
+            echo "No new adopters found." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B bot/discover-adopters
+          git add ADOPTERS.md
+          git commit -s -m "Propose newly discovered Granite Speech adopters ($(date -u +%F))"
+          git push --force origin bot/discover-adopters
+
           {
-            echo "The weekly discovery job found organizations that publish Granite Speech artifacts and are not in ADOPTERS.md yet."
+            echo "The discovery job found organizations that publish Granite Speech artifacts and are not in ADOPTERS.md yet."
             echo "They are added under **Recently discovered (pending review)** and have not been verified."
             echo
-            cat "${{ runner.temp }}/new-adopters.md" 2>/dev/null || true
+            cat "$NEW"
             echo
             echo "**Before merging**"
             echo "- Move each confirmed row into the matching table above (Products / Platforms / Evaluation), and tidy its wording."
             echo "- For a false positive, delete its row and add the owner to \`.github/adopters/ignore.txt\` in this PR, so it is not proposed again."
-            echo
-            echo "This PR is refreshed by each weekly run while it stays open."
-          } > "${{ runner.temp }}/pr-body.md"
+          } > "$RUNNER_TEMP/pr-body.md"
 
-      - name: Open or update the pull request
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: bot/discover-adopters
-          delete-branch: true
-          add-paths: ADOPTERS.md
-          commit-message: "Propose newly discovered Granite Speech adopters"
-          signoff: true   # the repo requires DCO sign-off on every commit
-          title: "Weekly Granite Speech adopter candidates"
-          body-path: ${{ runner.temp }}/pr-body.md
-          labels: adopters
+          url=$(python3 - <<'EOF'
+          import os, urllib.parse
+          body = open(os.path.join(os.environ["RUNNER_TEMP"], "pr-body.md"), encoding="utf-8").read()
+          if len(body) > 6000:  # keep the URL under browser limits
+              body = body[:6000] + "\n\n(list truncated; see the diff)"
+          q = urllib.parse.urlencode({"expand": "1", "title": "Granite Speech adopter candidates", "body": body})
+          print(f"https://github.com/{os.environ['REPO']}/compare/main...bot/discover-adopters?{q}")
+          EOF
+          )
+          {
+            echo "## New adopter candidates"
+            echo
+            cat "$NEW"
+            echo
+            echo "### [➡ Open the pull request]($url)"
+            echo
+            echo "If a proposal PR from an earlier run is still open, it already shows these changes; there is no need to open another."
+          } >> "$GITHUB_STEP_SUMMARY"

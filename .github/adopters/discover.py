@@ -229,7 +229,7 @@ def write_rows(text, rows, today):
 
 SECTION_TEMPLATE = f"""## Recently discovered (pending review)
 
-A weekly job ([.github/adopters/discover.py](.github/adopters/discover.py)) proposes organizations that newly
+A discovery job ([.github/adopters/discover.py](.github/adopters/discover.py), run by hand from the Actions tab) proposes organizations that newly
 publish Granite Speech artifacts on Hugging Face or GitHub, in a pull request. Rows here were found
 automatically and are **not yet verified**. When reviewing: move a confirmed row into the tables above, and
 for a false positive delete the row and add its owner to [.github/adopters/ignore.txt](.github/adopters/ignore.txt).
